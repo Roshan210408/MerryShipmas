@@ -1,2 +1,2 @@
 # MerryShipmas
-MerryShipmas Hackathon
+MerryShipmas Hackathon.
