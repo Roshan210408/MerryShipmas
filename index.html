@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DepShield - local demo</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;max-width:820px;margin:0 auto;padding:24px 16px;background:#0f1419;color:#e6e6e6}
+  h1{margin:0 0 4px} .sub{color:#8b949e;margin:0 0 16px}
+  #log{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .msg{padding:10px 14px;border-radius:10px;white-space:pre-wrap;word-break:break-word}
+  .me{background:#1f6feb;align-self:flex-end;max-width:85%} .bot{background:#1c2128;border:1px solid #30363d}
+  textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:inherit;font:inherit;min-height:70px}
+  button{padding:8px 14px;border-radius:8px;border:1px solid #30363d;background:#238636;color:#fff;font:inherit;cursor:pointer}
+  button.chip{background:#21262d;color:#c9d1d9;margin:6px 6px 0 0;padding:4px 10px;font-size:13px}
+  button:disabled{opacity:.5;cursor:wait}
+</style>
+<h1>DepShield</h1>
+<p class="sub">Dependency vulnerability auditor &middot; live OSV.dev data &middot; local demo (public repos, pinned versions)</p>
+<div id="log"></div>
+<textarea id="q" placeholder="Scan github.com/owner/repo for vulnerabilities&#10;&#10;...or paste a requirements.txt"></textarea>
+<div><button id="send">Send</button>
+  <button class="chip" data-t="only critical and high">only critical/high</button>
+  <button class="chip" data-t="patch">patch</button>
+  <button class="chip" data-t="deep scan">deep scan</button>
+  <button class="chip" data-t="jinja2==2.10&#10;requests==2.19.0&#10;flask==2.0.1">example requirements</button></div>
+<script>
+const sid = (sessionStorage.sid ||= Math.random().toString(36).slice(2)), log = document.getElementById('log'),
+      q = document.getElementById('q'), send = document.getElementById('send');
+function add(cls, text){ const d=document.createElement('div'); d.className='msg '+cls; d.textContent=text; log.append(d); d.scrollIntoView(); return d; }
+async function go(){
+  const text = q.value.trim(); if(!text) return;
+  add('me', text); q.value=''; send.disabled=true; const wait = add('bot','Working...');
+  try{
+    const r = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sid,text})});
+    wait.textContent = (await r.json()).reply;
+  }catch(e){ wait.textContent='Could not reach the local server: '+e; }
+  send.disabled=false; q.focus();
+}
+send.onclick = go;
+q.addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)) go(); });
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ q.value=b.dataset.t; q.focus(); });
+</script>
+</html>
